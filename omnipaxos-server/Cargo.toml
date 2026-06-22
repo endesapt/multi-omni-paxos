@@ -1,0 +1,21 @@
+[package]
+name = "omnipaxos-server"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "omnipaxos-server"
+path = "src/main.rs"
+
+[dependencies]
+common = { path = "../common" }
+omnipaxos = { git = "https://github.com/haraldng/omnipaxos.git", features = ["serde"] }
+omnipaxos_storage = { git = "https://github.com/haraldng/omnipaxos.git" }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+serde = { workspace = true }
+log = { workspace = true }
+env_logger = { workspace = true }
+clap = { workspace = true }
+anyhow = "1.0"
+futures = "0.3"

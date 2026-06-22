@@ -1,0 +1,23 @@
+[package]
+name = "multipaxos-server"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "multipaxos-server"
+path = "src/main.rs"
+
+[dependencies]
+common = { path = "../common" }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+env_logger = { workspace = true }
+clap = { workspace = true }
+anyhow = "1.0"
+parking_lot = "0.12"
+rand = "0.8"
+thiserror = { workspace = true }
+futures = "0.3"

@@ -1,0 +1,9 @@
+{
+  "id": 1,
+  "peers": ["127.0.0.1:8000", "127.0.0.1:8001", "127.0.0.1:8002"],
+  "client_port_offset": 100,
+  "health": {
+    "enabled": true,
+    "port_offset": 200
+  }
+}
