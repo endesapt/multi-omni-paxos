@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: unified-kv-config
+  namespace: unified-kv
+data:
+  server-0.json: |
+    {
+      "id": 0,
+      "peers": [
+        "unified-kv-0.unified-kv-headless:8000",
+        "unified-kv-1.unified-kv-headless:8000",
+        "unified-kv-2.unified-kv-headless:8000"
+      ],
+      "client_port_offset": 100,
+      "health": {
+        "enabled": true,
+        "port_offset": 200
+      }
+    }
+  server-1.json: |
+    {
+      "id": 1,
+      "peers": [
+        "unified-kv-0.unified-kv-headless:8000",
+        "unified-kv-1.unified-kv-headless:8000",
+        "unified-kv-2.unified-kv-headless:8000"
+      ],
+      "client_port_offset": 100,
+      "health": {
+        "enabled": true,
+        "port_offset": 200
+      }
+    }
+  server-2.json: |
+    {
+      "id": 2,
+      "peers": [
+        "unified-kv-0.unified-kv-headless:8000",
+        "unified-kv-1.unified-kv-headless:8000",
+        "unified-kv-2.unified-kv-headless:8000"
+      ],
+      "client_port_offset": 100,
+      "health": {
+        "enabled": true,
+        "port_offset": 200
+      }
+    }
+  client.json: |
+    {
+      "servers": [
+        "unified-kv-0.unified-kv-headless:8100",
+        "unified-kv-1.unified-kv-headless:8100",
+        "unified-kv-2.unified-kv-headless:8100"
+      ]
+    }

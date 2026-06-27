@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: unified-kv-headless
+  namespace: unified-kv
+spec:
+  clusterIP: None
+  selector:
+    app: unified-kv
+  ports:
+    - name: peer
+      port: 8000
+      targetPort: 8000
+    - name: client
+      port: 8100
+      targetPort: 8100
+    - name: health
+      port: 8200
+      targetPort: 8200

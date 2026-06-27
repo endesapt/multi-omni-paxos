@@ -1,0 +1,28 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: unified-kv
+nodes:
+  - role: control-plane
+  - role: worker
+    extraPortMappings:
+      # NodePort range mapping for client ports (host -> container).
+      - containerPort: 30080
+        hostPort: 8100
+        protocol: TCP
+      - containerPort: 30081
+        hostPort: 8101
+        protocol: TCP
+      - containerPort: 30082
+        hostPort: 8102
+        protocol: TCP
+  - role: worker
+    labels:
+      benchmark: "true"
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          taints:
+            - key: dedicated
+              value: benchmark
+              effect: NoSchedule

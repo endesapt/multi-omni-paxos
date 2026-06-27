@@ -1,0 +1,24 @@
+{
+  "protocol": "omni",
+  "mode": "open",
+  "workload": "A",
+  "workers": 8,
+  "target_rate": 20000.0,
+  "duration_sec": 20,
+  "warmup_sec": 5,
+  "key_count": 1000000,
+  "value_size": 100,
+  "total_ops": 310900,
+  "errors": 2422,
+  "not_leader_redirects": 2427,
+  "timeouts": 0,
+  "client_saturated": 125488,
+  "throughput_ops_sec": 15542.126793850766,
+  "latency_ns": {
+    "min": 93760,
+    "p50": 418047,
+    "p99": 2140159,
+    "p999": 2828287,
+    "max": 24117247
+  }
+}

@@ -1,0 +1,23 @@
+[package]
+name = "unified-kv-bench"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "bench"
+path = "src/main.rs"
+
+[dependencies]
+common = { path = "../common" }
+tokio = { workspace = true }
+futures = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+anyhow = "1.0"
+log = { workspace = true }
+env_logger = { workspace = true }
+rand = "0.8"
+zipf = "7.0"
+hdrhistogram = "7.5"
+csv = "1.3"

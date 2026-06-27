@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1
+# Multi-backend server image for unified-kv.
+# Contains both omnipaxos-server and multipaxos-server binaries.
+# Entrypoint selects the backend via BACKEND=omni|multi env var.
+
+FROM rust:1.86 AS chef
+RUN cargo install cargo-chef@0.1.71 --locked
+WORKDIR /app
+
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM chef AS builder
+COPY --from=planner /app/recipe.json recipe.json
+RUN cargo chef cook --release --recipe-path recipe.json
+
+COPY . .
+RUN cargo build --release --bin omnipaxos-server --bin multipaxos-server
+
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=builder /app/target/release/omnipaxos-server /usr/local/bin/omnipaxos-server
+COPY --from=builder /app/target/release/multipaxos-server /usr/local/bin/multipaxos-server
+
+RUN <<'EOF'
+cat > /usr/local/bin/entrypoint.sh <<'SCRIPT'
+#!/bin/sh
+set -e
+BACKEND="${BACKEND:-omni}"
+ORDINAL="$(echo "$HOSTNAME" | awk -F'-' '{print $NF}')"
+CONFIG_FILE="/app/config/server-${ORDINAL}.json"
+if [ ! -f "$CONFIG_FILE" ]; then
+    echo "Config file not found: $CONFIG_FILE" >&2
+    exit 1
+fi
+echo "Starting ${BACKEND}paxos-server with $CONFIG_FILE"
+exec /usr/local/bin/${BACKEND}paxos-server --config "$CONFIG_FILE"
+SCRIPT
+chmod +x /usr/local/bin/entrypoint.sh
+EOF
+
+EXPOSE 8000 8100 8200
+
+ENV BACKEND=omni
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

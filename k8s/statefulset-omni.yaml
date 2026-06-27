@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: unified-kv
+  namespace: unified-kv
+spec:
+  serviceName: unified-kv-headless
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: unified-kv
+      backend: omni
+  template:
+    metadata:
+      labels:
+        app: unified-kv
+        backend: omni
+    spec:
+      containers:
+        - name: unified-kv
+          image: unified-kv-server:latest
+          imagePullPolicy: Never
+          env:
+            - name: BACKEND
+              value: omni
+            - name: RUST_LOG
+              value: info
+          ports:
+            - containerPort: 8000
+              name: peer
+            - containerPort: 8100
+              name: client
+            - containerPort: 8200
+              name: health
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "1536Mi"
+          readinessProbe:
+            tcpSocket:
+              port: health
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap:
+            name: unified-kv-config

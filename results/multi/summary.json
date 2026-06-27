@@ -1,0 +1,24 @@
+{
+  "protocol": "multi",
+  "mode": "open",
+  "workload": "A",
+  "workers": 8,
+  "target_rate": 20000.0,
+  "duration_sec": 20,
+  "warmup_sec": 5,
+  "key_count": 1000000,
+  "value_size": 100,
+  "total_ops": 397947,
+  "errors": 0,
+  "not_leader_redirects": 6,
+  "timeouts": 0,
+  "client_saturated": 0,
+  "throughput_ops_sec": 19885.076669191018,
+  "latency_ns": {
+    "min": 88576,
+    "p50": 389887,
+    "p99": 666111,
+    "p999": 3827711,
+    "max": 15163391
+  }
+}

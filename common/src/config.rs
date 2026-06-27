@@ -44,29 +44,44 @@ impl ServerConfig {
         Ok(cfg)
     }
 
+    /// Parse a peer address of the form `host:port` and return the port.
+    /// The host may be an IP address or a DNS name.
+    fn parse_peer_addr(s: &str) -> anyhow::Result<u16> {
+        let Some((_, port_str)) = s.rsplit_once(':') else {
+            anyhow::bail!("invalid peer address '{}': missing port", s);
+        };
+        // Support IPv6 literals by trimming brackets from the port side.
+        let port_str = port_str.split(']').next().unwrap_or(port_str);
+        let port: u16 = port_str
+            .parse()
+            .map_err(|e| anyhow::anyhow!("invalid port in peer address '{}': {}", s, e))?;
+        Ok(port)
+    }
+
+    /// Address this server should bind to for peer, client, and health ports.
+    /// Always binds on 0.0.0.0 using the port extracted from `peers[id]`.
     pub fn peer_addr(&self) -> anyhow::Result<SocketAddr> {
-        Ok(self.peers[self.id as usize].parse()?)
+        let port = Self::parse_peer_addr(&self.peers[self.id as usize])?;
+        Ok(format!("0.0.0.0:{}", port).parse()?)
     }
 
     pub fn client_addr(&self) -> anyhow::Result<SocketAddr> {
-        let peer: SocketAddr = self.peer_addr()?;
-        let port = peer.port().checked_add(self.client_port_offset)
+        let peer_port = Self::parse_peer_addr(&self.peers[self.id as usize])?;
+        let port = peer_port
+            .checked_add(self.client_port_offset)
             .ok_or_else(|| anyhow::anyhow!("client port overflow"))?;
-        let mut addr = peer;
-        addr.set_port(port);
-        Ok(addr)
+        Ok(format!("0.0.0.0:{}", port).parse()?)
     }
 
     pub fn health_addr(&self) -> anyhow::Result<Option<SocketAddr>> {
         if !self.health.enabled {
             return Ok(None);
         }
-        let peer: SocketAddr = self.peer_addr()?;
-        let port = peer.port().checked_add(self.health.port_offset)
+        let peer_port = Self::parse_peer_addr(&self.peers[self.id as usize])?;
+        let port = peer_port
+            .checked_add(self.health.port_offset)
             .ok_or_else(|| anyhow::anyhow!("health port overflow"))?;
-        let mut addr = peer;
-        addr.set_port(port);
-        Ok(Some(addr))
+        Ok(Some(format!("0.0.0.0:{}", port).parse()?))
     }
 
     fn validate(&self) -> anyhow::Result<()> {
@@ -77,7 +92,7 @@ impl ServerConfig {
             self.peers.len()
         );
         for (i, p) in self.peers.iter().enumerate() {
-            let _: SocketAddr = p.parse()
+            Self::parse_peer_addr(p)
                 .map_err(|e| anyhow::anyhow!("invalid peer address #{} '{}': {}", i, p, e))?;
         }
         Ok(())
